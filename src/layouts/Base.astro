@@ -1,0 +1,514 @@
+---
+// サイト共通レイアウト（サイドバー＋本文の 2 カラム）。
+// 生成り（paper）・深い藍（ai）・朱（shu）を基調にした落ち着いた配色。
+import { getBooks, getChapters, ORG, ORG_URL } from '../lib/books';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const SITE_NAME = 'Shoka（書架）';
+const SITE_DESCRIPTION = '誰でも読めて、誰でも編集に参加できるオープンソース教科書の書架';
+const { title, description = SITE_DESCRIPTION } = Astro.props;
+
+const home = import.meta.env.BASE_URL;
+const base = home.replace(/\/$/, '');
+const pageTitle = title ? `${title} — ${SITE_NAME}` : SITE_NAME;
+
+// 教科書ナビはサイドバーに表示する（全ページ共通）
+const shelf = await Promise.all(
+  getBooks().map(async (book) => ({ book, chapters: await getChapters(book) })),
+);
+const current = Astro.url.pathname.replace(/\/$/, '');
+const currentBook = current.slice(base.length).split('/').filter(Boolean)[0] ?? '';
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f4efe2" />
+    <link rel="icon" type="image/svg+xml" href={`${home}favicon.svg`} />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <div class="layout">
+      <header class="sidebar">
+        <div class="sidebar__header">
+          <a class="sidebar__brand" href={home}>
+            <img class="sidebar__logo" src={`${home}favicon.svg`} alt="" width="44" height="44" />
+            <span class="sidebar__title">
+              Shoka<span class="sidebar__title-ja">書架</span>
+            </span>
+          </a>
+          <button
+            class="sidebar__toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="sidebar-menu"
+            aria-label="メニューを開く"
+          >
+            <span class="sidebar__toggle-line"></span>
+            <span class="sidebar__toggle-line"></span>
+            <span class="sidebar__toggle-line"></span>
+          </button>
+        </div>
+
+        <div class="sidebar__menu" id="sidebar-menu">
+          <p class="sidebar__tagline">オープンソース教科書を並べる書架</p>
+          <a class="sidebar__gh" href={ORG_URL}>
+            GitHub Organization
+            <span class="sidebar__gh-repo">{ORG}</span>
+          </a>
+
+          <nav class="sidebar__nav" aria-label="教科書">
+            <h2 class="sidebar__nav-title">教科書</h2>
+            {
+              shelf.map(({ book, chapters }) => (
+                <details class="sidebar__book" open={book.id === currentBook}>
+                  <summary class="sidebar__book-title">{book.title}</summary>
+                  <ul>
+                    <li>
+                      <a
+                        href={`${base}/${book.id}/`}
+                        class={current === `${base}/${book.id}` ? 'is-active' : undefined}
+                        aria-current={current === `${base}/${book.id}` ? 'page' : undefined}
+                      >
+                        目次
+                      </a>
+                    </li>
+                    {chapters.map((chapter) => {
+                      const href = `${base}/${book.id}/${chapter.slug}`;
+                      const active = current === href;
+                      return (
+                        <li>
+                          <a
+                            href={`${href}/`}
+                            class={active ? 'is-active' : undefined}
+                            aria-current={active ? 'page' : undefined}
+                          >
+                            {chapter.title}
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </details>
+              ))
+            }
+          </nav>
+        </div>
+      </header>
+
+      <main class="content">
+        <slot />
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      <p>
+        Maintained by <a href={ORG_URL}>{ORG}</a> · 本文とサイトのコンテンツは
+        <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.ja">CC0 1.0</a>
+      </p>
+      <p>Hosted on GitHub Pages</p>
+    </footer>
+
+    <script>
+      const sidebar = document.querySelector('.sidebar');
+      const toggle = sidebar?.querySelector<HTMLButtonElement>('.sidebar__toggle');
+      const menu = sidebar?.querySelector<HTMLElement>('.sidebar__menu');
+
+      const setMenuOpen = (open: boolean) => {
+        if (!sidebar || !toggle) return;
+        sidebar.classList.toggle('is-menu-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'メニューを閉じる' : 'メニューを開く');
+      };
+
+      toggle?.addEventListener('click', () => {
+        setMenuOpen(toggle.getAttribute('aria-expanded') !== 'true');
+      });
+
+      menu?.addEventListener('click', (event) => {
+        if (event.target instanceof HTMLAnchorElement) setMenuOpen(false);
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
+          setMenuOpen(false);
+          toggle.focus();
+        }
+      });
+    </script>
+
+    <style is:global>
+      :root {
+        --paper: #f4efe2; /* 生成り */
+        --paper-deep: #ebe3cf;
+        --card: #faf7ef;
+        --ink: #2b2925;
+        --ai: #1d2f4f; /* 深い藍 */
+        --ai-soft: #3a5580;
+        --ai-tint: #e3e6ea;
+        --shu: #c8442d; /* 朱 */
+        --rule: #d6ccb4;
+        --muted: #6e685c;
+        --serif:
+          'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, 'Noto Serif JP', 'Source Han Serif JP',
+          Georgia, serif;
+        --sans:
+          -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', 'Helvetica Neue',
+          Meiryo, sans-serif;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--paper);
+      }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--serif);
+        line-height: 1.9;
+        -webkit-font-smoothing: antialiased;
+        overflow-wrap: anywhere;
+      }
+
+      a {
+        color: var(--ai-soft);
+        text-decoration: underline;
+        text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+        text-underline-offset: 0.2em;
+      }
+      a:hover {
+        color: var(--shu);
+        text-decoration-color: currentColor;
+      }
+      :focus-visible {
+        outline: 2px solid var(--shu);
+        outline-offset: 2px;
+      }
+
+      /* ---- レイアウト ---- */
+      .layout {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 3rem 1.5rem 1rem;
+        display: flex;
+        gap: 3.5rem;
+        align-items: flex-start;
+      }
+
+      .sidebar {
+        width: 240px;
+        flex: none;
+        position: sticky;
+        top: 3rem;
+        max-height: calc(100dvh - 6rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding-right: 0.75rem;
+        font-family: var(--sans);
+      }
+      .sidebar__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .sidebar__brand {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        color: var(--ai);
+        text-decoration: none;
+      }
+      .sidebar__brand:hover {
+        color: var(--ai);
+      }
+      .sidebar__logo {
+        display: block;
+        border-radius: 8px;
+      }
+      .sidebar__title {
+        font-family: var(--serif);
+        font-size: 1.9rem;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: 0.02em;
+      }
+      .sidebar__title-ja {
+        display: block;
+        margin-top: 0.3rem;
+        font-size: 0.8rem;
+        letter-spacing: 0.4em;
+        color: var(--shu);
+      }
+      .sidebar__toggle {
+        display: none;
+      }
+      .sidebar__tagline {
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin: 1.2rem 0 1.2rem;
+      }
+      .sidebar__gh {
+        display: inline-block;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--ai);
+        text-decoration: none;
+      }
+      .sidebar__gh-repo {
+        display: block;
+        color: var(--muted);
+        font-weight: 400;
+        font-size: 0.8rem;
+        font-family: var(--mono);
+      }
+
+      .sidebar__nav {
+        margin-top: 1.8rem;
+        border-top: 1px solid var(--rule);
+        padding-top: 1.2rem;
+      }
+      .sidebar__nav-title {
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+        margin: 0 0 0.8rem;
+      }
+      .sidebar__book {
+        margin-bottom: 0.8rem;
+      }
+      .sidebar__book-title {
+        cursor: pointer;
+        font-family: var(--serif);
+        font-weight: 700;
+        color: var(--ai);
+      }
+      .sidebar__book-title::marker {
+        color: var(--shu);
+      }
+      .sidebar__nav ul {
+        list-style: none;
+        margin: 0.4rem 0 0;
+        padding: 0;
+      }
+      .sidebar__nav li a {
+        display: block;
+        padding: 0.15rem 0.6rem;
+        border-left: 2px solid var(--rule);
+        color: var(--ink);
+        font-size: 0.88rem;
+        text-decoration: none;
+      }
+      .sidebar__nav li a:hover {
+        color: var(--shu);
+      }
+      .sidebar__nav li a.is-active {
+        border-left-color: var(--shu);
+        color: var(--ai);
+        font-weight: 700;
+      }
+
+      .content {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .site-footer {
+        max-width: 1040px;
+        margin: 2rem auto 0;
+        padding: 1.5rem 1.5rem 3rem;
+        border-top: 1px solid var(--rule);
+        color: var(--muted);
+        font-family: var(--sans);
+        font-size: 0.82rem;
+      }
+      .site-footer p {
+        margin: 0.2rem 0;
+      }
+
+      @media (max-width: 768px) {
+        .layout {
+          flex-direction: column;
+          gap: 1.5rem;
+          padding: 1.5rem 1rem 1rem;
+        }
+        .sidebar {
+          position: static;
+          width: 100%;
+          max-height: none;
+          overflow-y: visible;
+          padding-right: 0;
+        }
+        .sidebar__toggle {
+          width: 2.75rem;
+          height: 2.75rem;
+          flex: none;
+          display: grid;
+          place-content: center;
+          gap: 5px;
+          padding: 0;
+          border: 1px solid var(--rule);
+          border-radius: 6px;
+          background: var(--card);
+          color: var(--ai);
+          cursor: pointer;
+        }
+        .sidebar__toggle-line {
+          width: 1.25rem;
+          height: 2px;
+          border-radius: 1px;
+          background: currentColor;
+          transition: transform 180ms ease, opacity 180ms ease;
+        }
+        .sidebar.is-menu-open .sidebar__toggle-line:nth-child(1) {
+          transform: translateY(7px) rotate(45deg);
+        }
+        .sidebar.is-menu-open .sidebar__toggle-line:nth-child(2) {
+          opacity: 0;
+        }
+        .sidebar.is-menu-open .sidebar__toggle-line:nth-child(3) {
+          transform: translateY(-7px) rotate(-45deg);
+        }
+        .sidebar__menu {
+          display: none;
+        }
+        .sidebar.is-menu-open .sidebar__menu {
+          display: block;
+        }
+        .site-footer {
+          padding: 1.5rem 1rem 2.5rem;
+        }
+      }
+
+      /* ---- コンテンツ本文 ---- */
+      .content h1 {
+        font-size: 2.1rem;
+        line-height: 1.4;
+        color: var(--ai);
+        margin: 0 0 1.2rem;
+        letter-spacing: 0.02em;
+      }
+      .content h2 {
+        font-size: 1.4rem;
+        color: var(--ai);
+        margin: 2.6rem 0 0.9rem;
+        padding-bottom: 0.3rem;
+        border-bottom: 1px solid var(--rule);
+      }
+      .content h2::before {
+        content: '';
+        display: inline-block;
+        width: 0.5em;
+        height: 0.5em;
+        margin-right: 0.55em;
+        background: var(--shu);
+        vertical-align: 0.15em;
+      }
+      .content h3 {
+        font-size: 1.15rem;
+        color: var(--ai);
+        margin: 1.8rem 0 0.6rem;
+      }
+      .content p {
+        margin: 0 0 1.1rem;
+      }
+      .content ul,
+      .content ol {
+        margin: 0 0 1.1rem;
+        padding-left: 1.5rem;
+      }
+      .content li {
+        margin: 0.3rem 0;
+      }
+      .content li::marker {
+        color: var(--shu);
+      }
+      .content blockquote {
+        margin: 1.2rem 0;
+        padding: 0.6rem 1.1rem;
+        border-left: 3px solid var(--shu);
+        background: var(--card);
+        color: var(--muted);
+      }
+      .content hr {
+        border: none;
+        border-top: 1px solid var(--rule);
+        margin: 2.2rem 0;
+      }
+      .content code {
+        background: var(--paper-deep);
+        padding: 0.1em 0.35em;
+        border-radius: 3px;
+        font-size: 0.88em;
+        font-family: var(--mono);
+      }
+      .content pre {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        padding: 1rem;
+        border-radius: 4px;
+        overflow-x: auto;
+      }
+      .content pre code {
+        background: none;
+        padding: 0;
+      }
+      .content table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        border-collapse: collapse;
+        margin: 0 0 1.2rem;
+        font-size: 0.95em;
+      }
+      .content th,
+      .content td {
+        border: 1px solid var(--rule);
+        padding: 0.4rem 0.7rem;
+      }
+      .content th {
+        background: var(--paper-deep);
+      }
+      .content img {
+        max-width: 100%;
+        height: auto;
+      }
+
+      /* 本文の脚注 */
+      .content .footnotes {
+        margin-top: 3rem;
+        font-size: 0.9rem;
+        color: var(--muted);
+        border-top: 1px solid var(--rule);
+      }
+
+      /* 小さな補助テキスト */
+      .eyebrow {
+        font-family: var(--sans);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        color: var(--shu);
+        margin: 0 0 0.4rem;
+      }
+      .lead {
+        font-size: 1.1rem;
+        color: var(--ink);
+      }
+    </style>
+  </body>
+</html>

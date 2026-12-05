@@ -1,0 +1,73 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getBooks, getChapters, repoUrl, type Book } from '../../lib/books';
+
+// books.json に載っている教科書は、本文を取得できなくても目次ページを必ず生成する
+// （トップからのリンクが切れないようにするため）。
+export function getStaticPaths() {
+  return getBooks().map((book) => ({ params: { book: book.id }, props: { book } }));
+}
+
+const { book } = Astro.props as { book: Book };
+const chapters = await getChapters(book);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<Base title={book.title} description={book.description}>
+  <p class="eyebrow">TEXTBOOK</p>
+  <h1>『{book.title}』{book.titleJa && <small class="title-ja">{book.titleJa}</small>}</h1>
+  <p class="lead">{book.description}</p>
+  <p>
+    <a href={repoUrl(book)}>GitHub リポジトリ</a>
+    {book.status && <> · {book.status}</>}
+  </p>
+
+  <h2>目次</h2>
+  {
+    chapters.length > 0 ? (
+      <ol class="toc">
+        {chapters.map((chapter) => (
+          <li>
+            <a href={`${base}/${book.id}/${chapter.slug}/`}>{chapter.title}</a>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <p>
+        本文はまだサイトに取り込まれていません。最新の原稿は
+        <a href={repoUrl(book)}>リポジトリ</a> を参照してください。
+      </p>
+    )
+  }
+
+  <h2>この教科書に参加する</h2>
+  <p>
+    誤りの指摘、文献の追加、章の執筆など、どんな貢献も歓迎します。手順は
+    <a href={`${repoUrl(book)}/blob/main/CONTRIBUTING.md`}>CONTRIBUTING.md</a> を参照してください。
+  </p>
+</Base>
+
+<style>
+  .title-ja {
+    margin-left: 0.6em;
+    font-size: 0.5em;
+    letter-spacing: 0.3em;
+    color: var(--shu);
+  }
+  .toc {
+    list-style: none;
+    padding-left: 0;
+    counter-reset: none;
+  }
+  .toc li {
+    padding: 0.5rem 0;
+    border-bottom: 1px dotted var(--rule);
+  }
+  .toc a {
+    color: var(--ai);
+    text-decoration: none;
+  }
+  .toc a:hover {
+    color: var(--shu);
+  }
+</style>

@@ -1,0 +1,11 @@
+[
+  {
+    "id": "cancer",
+    "title": "Cancer",
+    "titleJa": "がん",
+    "description": "がんを、生物学・医学・社会の視点から共同で書き進めるオープンソース教科書。",
+    "lang": "ja",
+    "status": "執筆準備中",
+    "order": 1
+  }
+]

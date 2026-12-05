@@ -1,0 +1,182 @@
+---
+import Base from '../layouts/Base.astro';
+import { getBooks, getChapters, ORG, ORG_URL, repoUrl } from '../lib/books';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const shelf = await Promise.all(
+  getBooks().map(async (book) => ({ book, chapters: await getChapters(book) })),
+);
+---
+
+<Base>
+  <section class="hero">
+    <p class="eyebrow">OPEN SOURCE TEXTBOOKS</p>
+    <h1>Shoka<span class="hero__ja">書架</span></h1>
+    <p class="lead">
+      Shoka（書架）は、誰でも読めて、誰でも編集に参加できるオープンソース教科書を集める
+      GitHub Organization です。
+    </p>
+  </section>
+
+  <h2>オープンソース教科書を並べる書架</h2>
+  <p>
+    一冊の教科書は、ひとりの著者が書き上げて終わるものではなく、読者の疑問や専門家の指摘を受けて少しずつ育っていくものだと考えています。
+    Shoka
+    では、教科書ごとに独立した Git リポジトリを用意し、本文の変更はすべて Issue と Pull Request
+    を通して公開の場で議論・記録します。書架に並ぶ本は、どれも自由に読み、引用し、翻訳し、作り替えることができます。
+  </p>
+
+  <h2 id="books">教科書一覧</h2>
+  <ul class="shelf">
+    {
+      shelf.map(({ book, chapters }) => (
+        <li class="book">
+          <a class="book__spine" href={`${base}/${book.id}/`}>
+            <span class="book__title">{book.title}</span>
+            {book.titleJa && <span class="book__title-ja">{book.titleJa}</span>}
+          </a>
+          <div class="book__body">
+            <h3>
+              <a href={`${base}/${book.id}/`}>『{book.title}』</a>
+            </h3>
+            <p>{book.description}</p>
+            <p class="book__meta">
+              {book.status && <span class="book__status">{book.status}</span>}
+              <span>{chapters.length > 0 ? `${chapters.length} 章` : '本文準備中'}</span>
+              <a href={repoUrl(book)}>リポジトリ</a>
+            </p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2 id="contributing">編集への参加</h2>
+  <p>どの教科書も、GitHub アカウントがあれば誰でも編集に参加できます。</p>
+  <ol>
+    <li>読みたい教科書のリポジトリで Issue を開き、誤り・分かりにくい箇所・加えたい内容を共有する。</li>
+    <li>リポジトリを fork し、<code>contents/</code> 配下の Markdown を編集する。</li>
+    <li>根拠となる文献を添えて Pull Request を送る。レビューを経てマージされます。</li>
+  </ol>
+  <p>
+    詳しい手順や書式は、各教科書リポジトリの <code>CONTRIBUTING.md</code>
+    を参照してください。新しい教科書を書架に加えたい場合は、
+    <a href={ORG_URL}>{ORG}</a> で相談してください。
+  </p>
+
+  <h2 id="license">ライセンス</h2>
+  <p>
+    Shoka の教科書本文とこのサイトのコンテンツは
+    <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.ja">CC0 1.0 Universal</a>
+    でパブリックドメインに提供しています。出典表示の義務はありませんが、引用の際は各教科書の
+    <code>CITATION.cff</code> を参考にしてもらえると助かります。
+  </p>
+  <p>
+    サイトのソースコードの一部は MIT License のもとで公開されているコードを再利用しています。詳細は
+    <a href={`${ORG_URL}/${ORG}.github.io`}>サイトのリポジトリ</a>の <code>LICENSE-CODE</code> を参照してください。
+  </p>
+
+  <h2 id="github">GitHub</h2>
+  <p>
+    すべての教科書とこのサイトのソースは
+    <a href={ORG_URL}>github.com/{ORG}</a> で公開しています。
+  </p>
+</Base>
+
+<style>
+  .hero {
+    padding: 0.5rem 0 1.5rem;
+    border-bottom: 3px double var(--rule);
+    margin-bottom: 1rem;
+  }
+  .hero h1 {
+    font-size: 3rem;
+    margin-bottom: 0.8rem;
+  }
+  .hero__ja {
+    margin-left: 0.5em;
+    font-size: 0.45em;
+    letter-spacing: 0.4em;
+    color: var(--shu);
+    vertical-align: middle;
+  }
+
+  .shelf {
+    list-style: none;
+    padding: 0 0 0.9rem;
+    margin: 1.4rem 0 0;
+    border-bottom: 8px solid var(--ai);
+    display: grid;
+    gap: 1.2rem;
+  }
+  .book {
+    display: flex;
+    gap: 1.2rem;
+    align-items: stretch;
+  }
+  .book__spine {
+    flex: none;
+    width: 4.2rem;
+    min-height: 13rem;
+    padding: 1rem 0.4rem;
+    background: var(--ai);
+    color: var(--paper);
+    border-radius: 3px 3px 0 0;
+    border-top: 6px solid var(--shu);
+    box-shadow: inset -6px 0 0 rgb(0 0 0 / 0.15);
+    writing-mode: vertical-rl;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    text-decoration: none;
+    transition: transform 160ms ease;
+  }
+  .book__spine:hover {
+    color: var(--paper);
+    transform: translateY(-4px);
+  }
+  .book__title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+  .book__title-ja {
+    font-size: 0.85rem;
+    letter-spacing: 0.3em;
+    opacity: 0.85;
+  }
+  .book__body {
+    flex: 1;
+    min-width: 0;
+    align-self: flex-end;
+  }
+  .book__body h3 {
+    margin-top: 0;
+  }
+  .book__body h3 a {
+    color: var(--ai);
+    text-decoration: none;
+  }
+  .book__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .book__status {
+    color: var(--shu);
+    font-weight: 700;
+  }
+
+  @media (max-width: 480px) {
+    .hero h1 {
+      font-size: 2.4rem;
+    }
+    .book__spine {
+      width: 3.4rem;
+      min-height: 10rem;
+    }
+  }
+</style>

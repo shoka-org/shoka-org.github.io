@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="ページが見つかりません">
+  <p class="eyebrow">404</p>
+  <h1>ページが見つかりません</h1>
+  <p>お探しのページは移動したか、まだ書架に並んでいないようです。</p>
+  <p><a href={import.meta.env.BASE_URL}>書架のトップへ戻る</a></p>
+</Base>
