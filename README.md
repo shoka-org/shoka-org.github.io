@@ -4,7 +4,7 @@
 「オープンソース教科書を並べる書架」として、各教科書リポジトリの本文を取り込み、一冊ずつ読める形で公開します。
 
 - 公開 URL: https://shoka-org.github.io/
-- 最初の教科書: [『Cancer』](https://github.com/shoka-org/cancer)（サイト上は `/cancer/`）
+- 教科書: [『Cancer』](https://github.com/shoka-org/cancer)・[『AI』](https://github.com/shoka-org/ai)・[『科学』](https://github.com/shoka-org/science)・[『量子』](https://github.com/shoka-org/quantum)・[『半導体』](https://github.com/shoka-org/semiconductor)（サイト上は `/<id>/`）
 - 構成: [Astro](https://astro.build/) 5 による静的サイト、GitHub Pages（組織サイト）で公開
 
 ## ローカルでの起動
@@ -81,4 +81,4 @@ public/favicon.svg             アイコン（ファビコンとサイドバー�
 - **サイトのソースコード**: [Mebae](https://github.com/Mebae-org/Mebae-org.github.io) のビルド・レイアウト・取り込みの仕組みを改変して再利用しています。
   再利用したコードは元の **MIT License** に従い、その著作権表示と許諾表示を [LICENSE-CODE](LICENSE-CODE) に残しています。
   CC0 は、この MIT 部分には適用されません。
-- 各教科書の本文のライセンスは、それぞれのリポジトリに従います（『Cancer』は CC0 1.0）。
+- 各教科書の本文のライセンスは、それぞれのリポジトリに従います（現在の教科書はすべて CC0 1.0）。

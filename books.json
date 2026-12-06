@@ -7,5 +7,41 @@
     "lang": "ja",
     "status": "執筆準備中",
     "order": 1
+  },
+  {
+    "id": "ai",
+    "title": "AI",
+    "titleJa": "知能の体系",
+    "description": "知能とは何かから、機械学習・深層学習・生成 AI、安全性と応用までを体系的に扱うオープンソース教科書。",
+    "lang": "ja",
+    "status": "執筆準備中",
+    "order": 2
+  },
+  {
+    "id": "science",
+    "title": "科学",
+    "titleJa": "歴史と未来",
+    "description": "中世の大学から AI と分散化の時代まで、科学という営みの変遷とこれからの方法論を扱うオープンソース教科書。",
+    "lang": "ja",
+    "status": "執筆準備中",
+    "order": 3
+  },
+  {
+    "id": "quantum",
+    "title": "量子",
+    "titleJa": "Quantum",
+    "description": "量子力学の基礎から、量子計算・通信・センシング、実装、耐量子暗号、産業と社会までを体系的に扱うオープンソース教科書。",
+    "lang": "ja",
+    "status": "執筆準備中",
+    "order": 4
+  },
+  {
+    "id": "semiconductor",
+    "title": "半導体",
+    "titleJa": "Semiconductors",
+    "description": "軌道と化学結合からバンド構造、デバイス、設計、製造、産業構造と地政学までを体系的に扱うオープンソース教科書。",
+    "lang": "ja",
+    "status": "執筆準備中",
+    "order": 5
   }
 ]
